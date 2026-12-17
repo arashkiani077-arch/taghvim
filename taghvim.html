@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقویم فیروزه</title>
+<meta name="claude:search" content="تقویم شمسی (Persian Jalali calendar) با تاریخ میلادی و قمری، مناسبت‌های تعطیل، یادداشت روزانه، تبدیل تاریخ، کارت‌های ویجت و چهار تم رنگی، مناسب گوشی.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#eef5f4;--card:#fff;--ink:#10343a;--mut:#5d7a7e;--ac:#0b7f86;--on:#fff;--red:#c2334d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1f24;--card:#14303700;--card:#143037;--ink:#e3f2f1;--mut:#93b4b6;--ac:#3cc4c4;--on:#06262a;--red:#ff8095;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1f24;--card:#143037;--ink:#e3f2f1;--mut:#93b4b6;--ac:#3cc4c4;--on:#06262a;--red:#ff8095;color-scheme:dark}
+:root[data-t=anar]{--bg:#fbf0f1;--card:#fff;--ink:#3b1420;--mut:#85606a;--ac:#a8213f;--on:#fff;--red:#c2334d;color-scheme:light}
+:root[data-t=kavir]{--bg:#141a33;--card:#202848;--ink:#eef0ff;--mut:#a4abd0;--ac:#e9b85c;--on:#1c1606;--red:#ff8795;color-scheme:dark}
+:root[data-t=zaferan]{--bg:#fff6df;--card:#fffdf6;--ink:#3a2806;--mut:#80683a;--ac:#a85d00;--on:#fff;--red:#b3261e;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.7 Vazirmatn,Tahoma,sans-serif;max-width:480px;margin:auto;padding:12px}
+button,input,select{font:inherit;color:inherit;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}.pri{background:var(--ac);color:var(--on)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.hero{background:var(--ac);color:var(--on);text-align:center;border-radius:50% 50% 24px 24px/42% 42% 24px 24px;padding:34px 16px 16px}
+.hero b{display:block;font-size:88px;font-weight:800;line-height:1.15}
+.card{background:var(--card);border-radius:22px;padding:14px;margin-top:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:16px;font-weight:800}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:8px}
+.g span{color:var(--mut);font-size:12px}
+.g button{background:none;padding:2px 0;min-height:48px;line-height:1.3;position:relative}
+.g small{display:block;font-size:9px;color:var(--mut)}
+.g .off{color:var(--red)}.g .now{box-shadow:inset 0 0 0 2px var(--ac)}
+.g .sel{background:var(--ac);color:var(--on)}.g .sel small{color:var(--on)}
+.g .has:after{content:"";position:absolute;bottom:2px;left:calc(50% - 3px);width:6px;height:6px;border-radius:9px;background:var(--red)}
+.w{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.w .card{margin:0}.w b{display:block;font-size:30px;font-weight:800;color:var(--ac)}
+.wide{grid-column:1/-1}.mut{color:var(--mut);font-size:13px}
+progress{width:100%;accent-color:var(--ac)}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;margin-top:6px}
+ul{padding:0}label{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+input[type=number]{width:30%}input[type=checkbox]{min-height:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero"><div id="wd"></div><b id="dn"></b><h2 id="my"></h2><div id="alt"></div><div id="clk"></div></header>
+
+<section class="card" id="cal">
+<div class="row"><button id="prev" aria-label="ماه قبل">‹ قبل</button><h2 id="title"></h2><button id="next" aria-label="ماه بعد">بعد ›</button></div>
+<div class="g" id="grid"></div>
+<button id="today" style="width:100%;margin-top:8px">برو به امروز</button>
+</section>
+
+<section class="card">
+<h2 id="st"></h2><div class="mut" id="si"></div><ul id="evs"></ul>
+<div class="row" style="margin-top:8px"><input id="txt" placeholder="رویداد یا یادداشت تازه" style="flex:1"><label><input type="checkbox" id="yr">هر سال</label><button class="pri" id="add">افزودن</button></div>
+</section>
+
+<div class="w">
+<div class="card" data-w="nowruz">تا نوروز<b id="now"></b>روز</div>
+<div class="card" data-w="hol">تعطیلی بعدی<b id="hd"></b><span id="hn" class="mut"></span></div>
+<div class="card wide" data-w="prog"><div id="pl"></div><progress id="pr" max="1"></progress></div>
+<div class="card wide" data-w="up"><h2>رویدادهای پیش رو</h2><ul id="up"></ul></div>
+<div class="card wide" data-w="conv"><h2>تبدیل تاریخ</h2>
+<div class="row"><input type="number" id="cd" placeholder="روز"><input type="number" id="cm" placeholder="ماه"><input type="number" id="cy" placeholder="سال شمسی"></div>
+<div id="cr" class="mut">تاریخ شمسی را وارد کنید.</div>
+<div style="margin-top:8px">میلادی به شمسی <input type="date" id="gd"></div><div id="gr" class="mut"></div></div>
+</div>
+
+<section class="card">
+<h2>تنظیمات</h2>
+<div class="row" style="justify-content:flex-start;margin-top:8px" id="themes"></div>
+<div class="row" style="margin-top:10px">تنظیم تاریخ قمری<select id="off"><option value="-2">۲- روز</option><option value="-1">۱- روز</option><option value="0">بدون تغییر</option><option value="1">۱+ روز</option></select></div>
+<h2 style="margin-top:10px">ویجت‌ها</h2><div class="row" id="wt" style="justify-content:flex-start"></div>
+<p class="mut">تاریخ قمری و تعطیلات وابسته به آن تقریبی است و ممکن است با تقویم رسمی تفاوت داشته باشد. تعطیلات اعلامی دولت در این برنامه نیست.</p>
+</section>
+
+<script>
+const $=i=>document.getElementById(i),D=864e5;
+let S={ev:[],t:"",off:-1,hide:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("tq"))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem("tq",JSON.stringify(S))}catch(e){}};
+const fa=n=>Number(n).toLocaleString("fa-IR",{useGrouping:false});
+const noon=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const pf=c=>new Intl.DateTimeFormat("en-US-u-ca-"+c,{year:"numeric",month:"numeric",day:"numeric"});
+const PF=pf("persian"),HF=pf("islamic-umalqura");
+const parts=(f,d)=>{const o={};f.formatToParts(d).forEach(p=>o[p.type]=parseInt(p.value));return[o.year||o.relatedYear,o.month,o.day]};
+const J=d=>parts(PF,d),H=d=>parts(HF,add(d,+S.off));
+const M="فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند".split(" ");
+const HM=["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذیقعده","ذیحجه"];
+const g=(d,o)=>d.toLocaleDateString("fa-IR-u-ca-gregory",o);
+const long=d=>{const[y,m,x]=J(d);return`${d.toLocaleDateString("fa-IR",{weekday:"long"})} ${fa(x)} ${M[m-1]} ${fa(y)}`};
+const hs=d=>{const[y,m,x]=H(d);return`${fa(x)} ${HM[m-1]} ${fa(y)}`};
+function toG(y,m,d){const e=add(new Date(y+621,2,21,12),(m<7?(m-1)*31:186+(m-7)*30)+d-1);for(let i=-4;i<5;i++){const t=add(e,i),[a,b,c]=J(t);if(a==y&&b==m&&c==d)return t}return null}
+const SH={"1/1":"نوروز","1/2":"عید نوروز","1/3":"عید نوروز","1/4":"عید نوروز","1/12":"روز جمهوری اسلامی","1/13":"روز طبیعت","3/14":"رحلت امام خمینی","3/15":"قیام ۱۵ خرداد","11/22":"پیروزی انقلاب","12/29":"ملی شدن صنعت نفت"};
+const CU={"1/25":"روز عطار","2/25":"روز فردوسی","7/20":"روز حافظ","8/7":"روز کوروش","9/30":"شب یلدا","11/5":"جشن سپندارمذگان"};
+const LH={"1/9":"تاسوعا","1/10":"عاشورا","2/20":"اربعین","2/28":"رحلت پیامبر و شهادت امام حسن","3/8":"شهادت امام حسن عسکری","3/17":"میلاد پیامبر و امام صادق","6/3":"شهادت حضرت فاطمه","7/13":"ولادت امام علی","7/27":"مبعث","8/15":"نیمه شعبان","9/21":"شهادت امام علی","10/1":"عید فطر","10/2":"تعطیل عید فطر","10/25":"شهادت امام صادق","12/10":"عید قربان","12/18":"عید غدیر"};
+function info(d){const[,m,x]=J(d),[,hm,hd]=H(d),off=[],o=[];
+if(SH[m+"/"+x])off.push(SH[m+"/"+x]);
+if(LH[hm+"/"+hd])off.push(LH[hm+"/"+hd]);
+if(hm==2&&H(add(d,1))[1]==3)off.push("شهادت امام رضا");
+if(CU[m+"/"+x])o.push(CU[m+"/"+x]);
+return{off,o}}
+const evs=d=>{const[y,m,x]=J(d);return S.ev.filter(e=>e.m==m&&e.d==x&&(e.r||e.y==y))};
+let T=noon(new Date),sel=T,view=T;
+const li=(u,a,b)=>{const l=document.createElement("li"),s=document.createElement("span");s.textContent=a;l.append(s);if(b)l.append(b);$(u).append(l)};
+function render(){
+const[ty,tm,td]=J(T);
+$("wd").textContent=T.toLocaleDateString("fa-IR",{weekday:"long"});$("dn").textContent=fa(td);$("my").textContent=M[tm-1]+" "+fa(ty);
+$("alt").textContent=g(T,{day:"numeric",month:"long",year:"numeric"})+"، "+hs(T);
+const[y,m,x]=J(view),first=add(view,1-x);
+$("title").textContent=M[m-1]+" "+fa(y);
+const G=$("grid");G.innerHTML=[..."شیدسچپج"].map(c=>`<span>${c}</span>`).join("")+"<i></i>".repeat((first.getDay()+1)%7);
+for(let d=first;J(d)[1]==m;d=add(d,1)){const b=document.createElement("button"),n=J(d)[2];
+b.innerHTML=`${fa(n)}<small>${fa(d.getDate())} | ${fa(H(d)[2])}</small>`;
+b.className=[d.getDay()==5||info(d).off.length?"off":"",+d==+T?"now":"",+d==+sel?"sel":"",evs(d).length?"has":""].join(" ");
+b.setAttribute("aria-label",long(d));b.onclick=()=>{sel=d;render()};G.append(b)}
+const i=info(sel);$("st").textContent=long(sel);
+$("si").textContent=[g(sel,{day:"numeric",month:"long",year:"numeric"}),hs(sel),...i.off.map(s=>s+" (تعطیل)"),...i.o].join("، ");
+$("evs").innerHTML="";evs(sel).forEach(e=>{const b=document.createElement("button");b.textContent="حذف";b.onclick=()=>{S.ev.splice(S.ev.indexOf(e),1);save();render()};li("evs",e.t,b)});
+let nz=toG(ty+1,1,1);$("now").textContent=fa(Math.round((nz-T)/D));
+for(let k=1;k<200;k++){const d=add(T,k),o=info(d).off;if(o.length){$("hd").textContent=fa(k)+" روز";$("hn").textContent=o[0];break}}
+const s=toG(ty,1,1),p=(T-s)/(nz-s);$("pr").value=p;$("pl").textContent=`${fa(Math.round(p*100))}٪ از سال ${fa(ty)} گذشته است`;
+$("up").innerHTML="";let c=0;for(let k=0;k<366&&c<4;k++){const d=add(T,k);evs(d).forEach(e=>{if(c++<4){const[,a,b]=J(d);li("up",e.t+"، "+fa(b)+" "+M[a-1])}})}
+if(!c)li("up","هنوز رویدادی ندارید. یک روز را انتخاب کنید و اضافه کنید.");
+document.querySelectorAll("[data-w]").forEach(e=>e.hidden=S.hide.includes(e.dataset.w));
+}
+const move=n=>{const x=J(view)[2];view=n>0?add(view,32-x):add(view,-x);view=add(view,1-J(view)[2]);render()};
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("today").onclick=()=>{sel=view=T;render()};
+let sx;$("grid").ontouchstart=e=>sx=e.touches[0].clientX;$("grid").ontouchend=e=>{const q=e.changedTouches[0].clientX-sx;if(Math.abs(q)>60)move(q>0?1:-1)};
+$("add").onclick=()=>{const t=$("txt").value.trim();if(!t)return;const[y,m,d]=J(sel);S.ev.push({t,y,m,d,r:$("yr").checked});$("txt").value="";save();render()};
+const theme=()=>S.t?document.documentElement.dataset.t=S.t:delete document.documentElement.dataset.t;
+[["","فیروزه"],["anar","انار"],["kavir","شب کویر"],["zaferan","زعفران"]].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{S.t=k;theme();save()};$("themes").append(b)});
+[["nowruz","نوروز"],["hol","تعطیلی"],["prog","پیشرفت سال"],["up","رویدادها"],["conv","تبدیل تاریخ"]].forEach(([k,n])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!S.hide.includes(k);c.onchange=()=>{S.hide=c.checked?S.hide.filter(a=>a!=k):[...S.hide,k];save();render()};l.append(c,n);$("wt").append(l)});
+$("off").value=S.off;$("off").onchange=e=>{S.off=+e.target.value;save();render()};
+["cd","cm","cy"].forEach(i=>$(i).oninput=()=>{const y=+$("cy").value,m=+$("cm").value,d=+$("cd").value;if(y<1200||y>1600||!m||!d)return $("cr").textContent="روز، ماه و سال (مثلاً ۱۴۰۵) را کامل کنید.";const t=m<=12&&d<=31&&toG(y,m,d);$("cr").textContent=t?g(t,{dateStyle:"full"})+"، "+hs(t):"این تاریخ وجود ندارد."});
+$("gd").onchange=e=>{const v=e.target.value;$("gr").textContent=v?long(new Date(v+"T12:00")):""};
+setInterval(()=>{const n=new Date;$("clk").textContent=n.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});if(+noon(n)!=+T){T=noon(n);render()}},1000);
+theme();render();
+</script>
+</body>
+</html>
